@@ -1,0 +1,39 @@
+server:
+  port: 8086
+
+spring:
+  application:
+    name: recharge-service
+
+  datasource:
+    url: jdbc:oracle:thin:@//oracle-db3:1521/XEPDB1
+    driver-class-name: oracle.jdbc.OracleDriver   # ✅ FIXED
+    username: scott
+    password: tiger
+
+  rabbitmq:
+    host: rabbitmq
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.OracleDialect
+    show-sql: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://eureka-server:8761/eureka/
+
+  instance:
+    prefer-ip-address: true   # 🔥 MUST ADD
+
+feign:
+  client:
+    config:
+      default:
+        connectTimeout: 5000
+        readTimeout: 5000

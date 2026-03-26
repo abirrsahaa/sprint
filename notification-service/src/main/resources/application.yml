@@ -1,0 +1,32 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: notification-service
+
+  datasource:
+    url: jdbc:oracle:thin:@//oracle-db3:1521/XEPDB1
+    driver-class-name: oracle.jdbc.OracleDriver
+    username: scott
+    password: tiger
+
+  jpa:
+    database-platform: org.hibernate.dialect.OracleDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+  rabbitmq:
+    host: rabbitmq        # ✅ FIXED
+    port: 5672
+    username: guest
+    password: guest
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://eureka-server:8761/eureka/   # ✅ FIXED
+
+  instance:
+    prefer-ip-address: true

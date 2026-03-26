@@ -1,0 +1,28 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: operator-service
+
+  datasource:
+    url: jdbc:oracle:thin:@//oracle-db3:1521/XEPDB1
+    driver-class-name: oracle.jdbc.OracleDriver
+    username: scott
+    password: tiger
+
+  jpa:
+    hibernate:
+      ddl-auto: update 
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.OracleDialect
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://eureka-server:8761/eureka/
+
+  instance:
+    prefer-ip-address: true   # 🔥 REQUIRED

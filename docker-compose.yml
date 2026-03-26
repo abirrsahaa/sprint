@@ -1,0 +1,119 @@
+
+services:
+
+  oracle-db:
+    image: gvenzl/oracle-xe:21-slim
+    container_name: oracle-db3
+    ports:
+      - "1522:1521"
+    environment:
+      ORACLE_PASSWORD: oracle
+      APP_USER: scott
+      APP_USER_PASSWORD: tiger
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+      - ./oracle-init:/container-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "echo 'exit' | sqlplus -L scott/tiger@//localhost:1521/XEPDB1 || echo 'exit' | sqlplus -L scott/tiger@//localhost:1521/XE || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  eureka-server:
+    build: ./eureka-server
+    ports:
+      - "8761:8761"
+    depends_on:
+      oracle-db:
+        condition: service_healthy
+    restart: on-failure
+
+  gateway-service:
+    build: ./gatewayservice
+    ports:
+      - "8989:8989"
+    depends_on:
+      eureka-server:
+        condition: service_started
+    restart: on-failure
+
+  user-service:
+    build: ./user-service
+    ports:
+      - "8082:8082"
+    depends_on:
+      oracle-db:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    restart: on-failure
+
+  operator-service:
+    build: ./operator-service
+    ports:
+      - "8083:8083"
+    depends_on:
+      oracle-db:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    restart: on-failure
+
+  payment-service:
+    build: ./payment-service
+    ports:
+      - "8084:8084"
+    depends_on:
+      oracle-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_started
+      eureka-server:
+        condition: service_started
+    restart: on-failure
+
+  notification-service:
+    build: ./notification-service
+    ports:
+      - "8085:8085"
+    depends_on:
+      oracle-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    restart: on-failure
+
+  recharge-service:
+    build: ./recharge-service
+    ports:
+      - "8086:8086"
+    depends_on:
+      oracle-db:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+      user-service:
+        condition: service_started
+      operator-service:
+        condition: service_started
+      payment-service:
+        condition: service_started
+    restart: on-failure
+
+volumes:
+  oracle-data:
